@@ -4,6 +4,7 @@ const si = require('systeminformation');
 const { getCache, setCache } = require('../services/cacheService');
 const { formatBytes } = require('../utils/formatters');
 const { getCalendarEvents } = require('../services/calendarService');
+const { getCustomWidgetData, fetchSource } = require('../services/customWidgetService');
 
 // --- Time ---
 router.get('/time', (req, res) => {
@@ -194,6 +195,28 @@ router.get('/calendar/events', async (req, res) => {
     res.json(await getCalendarEvents());
   } catch (err) {
     res.json({ configured: true, events: [], error: "Impossibile leggere il calendario: controlla l'URL iCal" });
+  }
+});
+
+// --- Widget personalizzati (API JSON / RSS) ---
+router.get('/custom/:id', async (req, res) => {
+  try {
+    const data = await getCustomWidgetData(req.params.id);
+    if (!data) return res.status(404).json({ error: 'Widget non trovato' });
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: err.message });
+  }
+});
+
+// Anteprima nell'editor, prima di salvare: stessa logica, configurazione passata nel corpo.
+router.post('/custom/preview', async (req, res) => {
+  try {
+    const { type, url, headers, limit } = req.body || {};
+    if (!['json', 'rss'].includes(type)) return res.status(400).json({ error: 'Tipo non valido' });
+    res.json(await fetchSource({ type, url, headers, limit }));
+  } catch (err) {
+    res.status(502).json({ error: err.message });
   }
 });
 

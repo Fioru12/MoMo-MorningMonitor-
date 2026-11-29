@@ -153,7 +153,10 @@ router.delete('/snippets/:id', async (req, res) => {
 const SETTING_KEYS = new Set([
   'momo-accent', 'momo-theme', 'momo-wallpaper', 'momo-profile',
   'momo-hidden-widgets', 'momo-grid-layout-v10', 'momo-focus', 'momo-pomodoro', 'momo-morning-notify', 'momo-calendar-ics',
+  'momo-custom-widgets',
 ]);
+// I widget personalizzati possono contenere più configurazioni: limite più alto.
+const LONG_SETTINGS = new Set(['momo-custom-widgets']);
 
 router.get('/settings', async (req, res) => {
   try {
@@ -172,7 +175,7 @@ router.put('/settings/:key', async (req, res) => {
       await dbService.deleteSetting(key);
       return res.json({ ok: true });
     }
-    if (typeof value !== 'string' || value.length > 20000) return res.status(400).json({ error: 'Valore non valido' });
+    if (typeof value !== 'string' || value.length > (LONG_SETTINGS.has(key) ? 200000 : 20000)) return res.status(400).json({ error: 'Valore non valido' });
     await dbService.setSetting(key, value);
     res.json({ ok: true });
   } catch (err) {

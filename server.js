@@ -44,6 +44,7 @@ app.use(
         fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         imgSrc: ["'self'", 'data:', 'https:', 'http:'],
         connectSrc: ["'self'", 'https:', 'ws:', 'wss:'],
+        frameSrc: ['https:'], // widget personalizzati "pagina incorporata"
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         frameAncestors: ["'none'"],

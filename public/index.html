@@ -341,6 +341,64 @@
     </div>
   </div>
 
+  <!-- Editor widget personalizzato -->
+  <div class="widget-manager-overlay" id="customWidgetOverlay">
+    <form class="widget-manager cw-editor" id="cwForm" role="dialog" aria-modal="true" aria-labelledby="cwTitleHeading">
+      <div class="wm-header">
+        <h3 id="cwTitleHeading">Nuovo widget personalizzato</h3>
+        <p class="wm-subtitle">Collega un'API JSON, un feed RSS o una pagina web. Le richieste partono dal server di MoMo: le chiavi API restano sul tuo PC.</p>
+        <button type="button" class="wm-close" id="cwClose" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="cw-body">
+        <label class="cw-field">Tipo
+          <select id="cwType" class="todo-input">
+            <option value="json">🔌 API JSON</option>
+            <option value="rss">📡 Feed RSS / Atom</option>
+            <option value="embed">🖼️ Pagina incorporata</option>
+          </select>
+        </label>
+        <div class="cw-row">
+          <label class="cw-field cw-grow">Titolo <input id="cwTitle" class="todo-input" placeholder="Es. Bitcoin" required maxlength="40"></label>
+          <label class="cw-field cw-icon">Icona <input id="cwIcon" class="todo-input" placeholder="₿" maxlength="4"></label>
+        </div>
+        <label class="cw-field">URL <input id="cwUrl" class="todo-input" type="url" placeholder="https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&amp;vs_currencies=eur" required></label>
+
+        <label class="cw-field" data-cw-for="json">Header (facoltativi, uno per riga)
+          <textarea id="cwHeaders" class="todo-input" rows="2" placeholder="Authorization: Bearer LA_TUA_CHIAVE"></textarea>
+        </label>
+        <label class="cw-field" data-cw-for="json">Mostra come
+          <select id="cwDisplay" class="todo-input">
+            <option value="values">Valori in evidenza</option>
+            <option value="list">Lista</option>
+          </select>
+        </label>
+        <label class="cw-field" data-cw-for="json-values">Valori — uno per riga: <code>Etichetta = percorso | unità</code>
+          <textarea id="cwFields" class="todo-input" rows="3" placeholder="Bitcoin = bitcoin.eur | €"></textarea>
+        </label>
+        <div class="cw-row" data-cw-for="json-list">
+          <label class="cw-field cw-grow">Percorso della lista <input id="cwListPath" class="todo-input" placeholder="data.items (vuoto = radice)"></label>
+          <label class="cw-field cw-grow">Campo titolo <input id="cwItemTitle" class="todo-input" placeholder="name"></label>
+        </div>
+        <div class="cw-row" data-cw-for="json-list">
+          <label class="cw-field cw-grow">Campo sottotitolo <input id="cwItemSubtitle" class="todo-input" placeholder="facoltativo"></label>
+          <label class="cw-field cw-grow">Campo link <input id="cwItemLink" class="todo-input" placeholder="facoltativo"></label>
+        </div>
+        <div class="cw-row" data-cw-for="json rss">
+          <label class="cw-field cw-grow" data-cw-for="rss json-list">Elementi da mostrare <input id="cwLimit" class="todo-input" type="number" min="1" max="30"></label>
+          <label class="cw-field cw-grow">Aggiorna ogni (minuti) <input id="cwRefresh" class="todo-input" type="number" min="1" max="1440"></label>
+        </div>
+        <p class="cw-hint" data-cw-for="embed">Funziona solo con pagine che permettono di essere incorporate (player Spotify/YouTube, mappe, grafici TradingView…). Serve un indirizzo https://.</p>
+        <pre class="cw-preview" id="cwPreview" hidden></pre>
+      </div>
+      <div class="wm-footer">
+        <button type="button" class="wm-btn cw-danger" id="cwDelete" hidden>Elimina</button>
+        <span class="cw-spacer"></span>
+        <button type="button" class="wm-btn" id="cwPreviewBtn">Prova</button>
+        <button type="submit" class="wm-btn primary">Salva</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Widget Manager Overlay -->
   <div class="widget-manager-overlay" id="widgetManagerOverlay" aria-hidden="true">
     <div class="widget-manager" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
@@ -386,13 +444,13 @@
       <div class="wm-section wm-backup-section">
         <h4 class="wm-label">Backup & Restore</h4>
         <div class="wm-backup-row">
-          <button class="wm-btn" id="wmExport">💾 Esporta</button>
+          <a class="wm-btn" href="/api/backup/export" download>💾 Esporta</a>
           <button class="wm-btn" id="wmImport">📂 Importa</button>
-          <input type="file" id="wmImportFile" accept=".json" style="display:none" />
         </div>
       </div>
       <div class="wm-footer">
         <button class="wm-btn" id="wmShowAll">Mostra tutti</button>
+        <button class="wm-btn" id="wmAddCustom">＋ Widget personalizzato</button>
         <button class="wm-btn primary" id="wmDone">Fatto</button>
       </div>
     </div>

@@ -1,5 +1,4 @@
-import { showToast, state } from '../state.js';
-import { LAYOUT_KEY } from './grid.js';
+import { state, escapeHtml } from '../state.js';
 
 const WIDGET_DEFS = [
   { id: 'weather', label: '🌤️ Meteo', desc: 'Temperatura & previsioni' },
@@ -21,6 +20,17 @@ const WIDGET_DEFS = [
   { id: 'timer', label: '⏱️ Pomodoro', desc: '25 min timer' },
 ];
 
+// Widget personalizzati: aggiunti a runtime da customWidgets.js
+let customDefs = [];
+const allDefs = () => WIDGET_DEFS.concat(customDefs);
+let rerender = () => {};
+
+export function setCustomWidgetDefs(defs) {
+  customDefs = defs;
+  applyHidden();
+  rerender();
+}
+
 const PROFILES = {
   morning: ['system', 'notes', 'bookmarks', 'snippets', 'network', 'storage', 'services', 'github', 'crypto', 'timer'],
   work: ['crypto', 'timer'],
@@ -37,8 +47,8 @@ function getHidden() {
 
 function applyHidden() {
   const hidden = new Set(getHidden());
-  WIDGET_DEFS.forEach((d) => {
-    const el = document.querySelector(`.grid-stack-item[gs-id="${d.id}"]`);
+  allDefs().forEach((d) => {
+    const el = document.querySelector(`.grid-stack-item[gs-id="${CSS.escape(d.id)}"]`);
     if (el) el.style.display = hidden.has(d.id) ? 'none' : '';
   });
   if (state.grid) {
@@ -64,11 +74,11 @@ export function initWidgetManager() {
   function render() {
     if (!grid) return;
     const hidden = new Set(getHidden());
-    grid.innerHTML = WIDGET_DEFS.map(
+    grid.innerHTML = allDefs().map(
       (d) => `
       <label class="wm-item ${hidden.has(d.id) ? 'off' : ''}">
-        <input type="checkbox" ${hidden.has(d.id) ? '' : 'checked'} data-id="${d.id}" />
-        <span><div>${d.label}</div><div style="font-size:0.72rem;color:var(--text-tertiary);font-weight:500">${d.desc}</div></span>
+        <input type="checkbox" ${hidden.has(d.id) ? '' : 'checked'} data-id="${escapeHtml(d.id)}" />
+        <span><div>${escapeHtml(d.label)}</div><div style="font-size:0.72rem;color:var(--text-tertiary);font-weight:500">${d.desc}</div></span>
       </label>
     `
     ).join('');
@@ -83,6 +93,8 @@ export function initWidgetManager() {
       });
     });
   }
+
+  rerender = () => { if (overlay?.classList.contains('visible')) render(); };
 
   if (overlay && grid && btn) {
     const open = () => {
@@ -109,9 +121,9 @@ export function initWidgetManager() {
 
   // Profili Mattina/Lavoro/Sera
   const profileBtns = document.querySelectorAll('.profile-btn');
-  function applyProfile(name) {
-    const hidden = PROFILES[name] || [];
-    localStorage.setItem('momo-hidden-widgets', JSON.stringify(hidden));
+  function applyProfile(name, keepHidden = false) {
+    if (!keepHidden) localStorage.setItem('momo-hidden-widgets', JSON.stringify(PROFILES[name] || []));
+    const hidden = getHidden();
     localStorage.setItem('momo-profile', name);
     profileBtns.forEach((b) => b.classList.toggle('active', b.dataset.profile === name));
     applyHidden();
@@ -126,92 +138,8 @@ export function initWidgetManager() {
   }
   profileBtns.forEach((b) => b.addEventListener('click', () => applyProfile(b.dataset.profile)));
   const savedProfile = localStorage.getItem('momo-profile');
-  applyProfile(savedProfile && PROFILES[savedProfile] ? savedProfile : 'morning');
+  applyProfile(savedProfile && PROFILES[savedProfile] ? savedProfile : 'morning', localStorage.getItem('momo-hidden-widgets') !== null);
 
-  initBackupRestore();
-}
-
-function initBackupRestore() {
-  const exportBtn = document.getElementById('wmExport');
-  const importBtn = document.getElementById('wmImport');
-  const importFile = document.getElementById('wmImportFile');
-
-  if (exportBtn) {
-    exportBtn.addEventListener('click', async () => {
-      try {
-        const [todos, notes, bookmarks, snippets] = await Promise.all([
-          fetch('/api/todos').then((r) => r.json()).catch(() => []),
-          fetch('/api/notes').then((r) => r.json()).catch(() => []),
-          fetch('/api/bookmarks').then((r) => r.json()).catch(() => []),
-          fetch('/api/snippets').then((r) => r.json()).catch(() => []),
-        ]);
-        const backup = {
-          version: 1,
-          exportedAt: new Date().toISOString(),
-          settings: {
-            wallpaper: localStorage.getItem('momo-wallpaper'),
-            theme: document.documentElement.getAttribute('data-theme'),
-            accent: localStorage.getItem('momo-accent'),
-            profile: localStorage.getItem('momo-profile'),
-            hiddenWidgets: localStorage.getItem('momo-hidden-widgets'),
-            layout: localStorage.getItem(LAYOUT_KEY),
-          },
-          data: { todos, notes, bookmarks, snippets },
-        };
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `momo-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('💾 Backup esportato');
-      } catch {
-        showToast('⚠️ Errore esportazione');
-      }
-    });
-  }
-
-  if (importBtn && importFile) importBtn.addEventListener('click', () => importFile.click());
-  if (importFile) {
-    importFile.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const backup = JSON.parse(text);
-        if (!backup.data || !backup.version) {
-          showToast('⚠️ File non valido');
-          return;
-        }
-        const { todos, notes, bookmarks, snippets } = backup.data;
-        if (backup.settings) {
-          const s = backup.settings;
-          if (s.wallpaper) localStorage.setItem('momo-wallpaper', s.wallpaper);
-          if (s.theme) document.documentElement.setAttribute('data-theme', s.theme);
-          if (s.accent) localStorage.setItem('momo-accent', s.accent);
-          if (s.profile) localStorage.setItem('momo-profile', s.profile);
-          if (s.hiddenWidgets) localStorage.setItem('momo-hidden-widgets', s.hiddenWidgets);
-          if (s.layout) localStorage.setItem(LAYOUT_KEY, s.layout);
-        }
-        for (const t of todos || []) {
-          await fetch('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t.text, done: t.done }) }).catch(() => {});
-        }
-        for (const n of notes || []) {
-          await fetch('/api/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: n.text }) }).catch(() => {});
-        }
-        for (const b of bookmarks || []) {
-          await fetch('/api/bookmarks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: b.name, url: b.url }) }).catch(() => {});
-        }
-        for (const s of snippets || []) {
-          await fetch('/api/snippets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: s.title, command: s.command }) }).catch(() => {});
-        }
-        showToast('📂 Backup importato — ricarica');
-        setTimeout(() => location.reload(), 1500);
-      } catch {
-        showToast('⚠️ File di backup non valido');
-      }
-      importFile.value = '';
-    });
-  }
+  // Il backup del gestore widget è lo stesso del footer (file completo, ripristino lato server).
+  document.getElementById('wmImport')?.addEventListener('click', () => document.getElementById('importBackupInput')?.click());
 }

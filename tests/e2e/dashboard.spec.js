@@ -146,3 +146,30 @@ test('un backup con link "javascript:" non produce link eseguibili né errori CS
   await expect(page.locator('#pwn')).toHaveCount(0);
   expect(cspErrors).toEqual([]);
 });
+
+test("widget personalizzato JSON: si crea dall'editor, mostra il valore e resta dopo il ricaricamento", async ({ page }) => {
+  await openDashboard(page);
+  await page.click('#widgetManagerBtn');
+  await page.click('#wmAddCustom');
+  await page.fill('#cwTitle', 'Stato server');
+  // il server di MoMo stesso fa da API JSON di prova
+  await page.fill('#cwUrl', 'http://127.0.0.1:3998/api/health');
+  await page.fill('#cwFields', 'Stato = status');
+  await page.click('#cwForm button[type=submit]');
+  const widget = page.locator('.widget-custom', { hasText: 'Stato server' });
+  await expect(widget.locator('.custom-value-num')).toHaveText('ok');
+  await page.reload();
+  await expect(page.locator('.widget-custom', { hasText: 'Stato server' }).locator('.custom-value-num')).toHaveText('ok');
+  await expect(page.locator('.grid-stack-item[gs-id^="custom-"]')).toHaveCount(1);
+});
+
+test('un widget nascosto a mano resta nascosto dopo il ricaricamento', async ({ page }) => {
+  await openDashboard(page);
+  await page.click('#widgetManagerBtn');
+  await page.locator('#wmGrid input[data-id="todo"]').uncheck();
+  await page.click('#wmDone');
+  await expect(page.locator('.grid-stack-item[gs-id="todo"]')).toBeHidden();
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(page.locator('.grid-stack-item[gs-id="todo"]')).toBeHidden();
+});

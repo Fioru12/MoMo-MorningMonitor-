@@ -355,6 +355,40 @@ async function runTests() {
     failed++;
   }
 
+  // Test 17: widget personalizzati — anteprima JSON e Atom, dati del widget salvato, errori chiari
+  try {
+    const json = { 'Content-Type': 'application/json' };
+    const atom = '<feed><entry><title>Rilascio &amp; note</title><link href="https://example.com/r1"/><updated>2026-11-20T10:00:00Z</updated></entry></feed>';
+    const mock = http.createServer((req, res) => {
+      if (req.url === '/data.json') {
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ auth: req.headers['x-api-key'] || null, data: { items: [{ price: 42.5 }] } }));
+      }
+      res.end(atom);
+    }).listen(3995);
+    const prevJson = await request('/api/custom/preview', { method: 'POST', headers: json, body: { type: 'json', url: 'http://127.0.0.1:3995/data.json', headers: 'X-Api-Key: segreta' } });
+    const prevAtom = await request('/api/custom/preview', { method: 'POST', headers: json, body: { type: 'rss', url: 'http://127.0.0.1:3995/feed' } });
+    const badUrl = await request('/api/custom/preview', { method: 'POST', headers: json, body: { type: 'json', url: 'file:///etc/passwd' } });
+    await request('/api/settings/momo-custom-widgets', { method: 'PUT', headers: json, body: { value: JSON.stringify([{ id: 'w1', type: 'json', title: 'Test', url: 'http://127.0.0.1:3995/data.json' }]) } });
+    const saved = await request('/api/custom/w1');
+    const missing = await request('/api/custom/nope');
+    mock.close();
+    await request('/api/settings/momo-custom-widgets', { method: 'PUT', headers: json, body: { value: null } });
+    const ok = prevJson.status === 200 && prevJson.data.data.auth === 'segreta'
+      && prevAtom.data.items?.[0]?.title === 'Rilascio & note' && prevAtom.data.items[0].url === 'https://example.com/r1'
+      && badUrl.status === 502 && /http/.test(badUrl.data.error)
+      && saved.data.data?.data?.items?.[0]?.price === 42.5 && missing.status === 404;
+    if (ok) {
+      console.log('✅ Custom widgets - JSON with headers, Atom feed, saved widget data, errors');
+      passed++;
+    } else {
+      throw new Error(JSON.stringify({ prevJson: prevJson.data, prevAtom: prevAtom.data, badUrl: badUrl.status, saved: saved.data, missing: missing.status }).slice(0, 400));
+    }
+  } catch (err) {
+    console.log('❌ Custom widgets -', err.message);
+    failed++;
+  }
+
   // Test 12: rate limit — uso normale mai bloccato, PIN errato bloccato dopo 10 tentativi
   try {
     let blockedNormal = 0;

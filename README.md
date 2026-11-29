@@ -51,6 +51,11 @@ Meteo, focus del giorno, briefing, sistema e tanto altro in un'unica dashboard p
 ### 🎨 Personalizzazione
 - Griglia widget drag & drop e ridimensionabile (layout salvato in locale)
 - Profili rapidi (Mattina / Lavoro / Sera) per adattare la vista al momento della giornata
+- **Widget personalizzati** (👁️ › ＋ Widget personalizzato), quanti ne vuoi:
+  - **API JSON**: incolli l'URL, scegli i valori con percorsi tipo `bitcoin.eur` (o una lista); header facoltativi per le chiavi API
+  - **Feed RSS/Atom**: blog, YouTube, GitHub, Reddit, giornali
+  - **Pagina incorporata**: player, mappe, grafici (se il sito lo permette)
+  - Le richieste partono dal server di MoMo: niente blocchi CORS e le chiavi restano sul PC (sono incluse nel file di backup: conservalo con cura)
 - Selettore colore accent, tema chiaro/scuro e oltre 25 sfondi
 - Backup e ripristino della configurazione (widget, layout, preferenze) in un file locale
 - Backup automatico del database: una copia al giorno in `data/backups/`, ultime 7 conservate
@@ -195,6 +200,7 @@ MoMo-MorningMonitor-/
 | `GET/POST/DELETE /api/snippets` | CLI snippets salvati |
 | `POST /api/snippets/exec` | Esegue un comando shell (Web Terminal) — **richiede `pin` nel body** |
 | `GET /api/settings`, `PUT /api/settings/:key` | Preferenze UI (tema, colore, sfondo, profilo, layout, focus) salvate nel DB e condivise tra browser |
+| `GET /api/custom/:id`, `POST /api/custom/preview` | Dati dei widget personalizzati (API JSON o feed RSS scaricati dal server) e anteprima nell'editor |
 | `GET /api/calendar/events` | Eventi del mese dal calendario iCal collegato (⚙ nel widget Calendario) |
 | `GET /api/backup/export`, `POST /api/backup/import` | Esporta/importa impostazioni, todo, note, segnalibri e snippet in un file JSON (pulsanti nel footer). Il file contiene anche l'URL privato del calendario: conservalo con cura |
 | `GET /api/calendar` | Calendario mensile |
