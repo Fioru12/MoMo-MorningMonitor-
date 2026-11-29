@@ -43,7 +43,7 @@ export async function loadNotes() {
     list.innerHTML = notes
       .map(
         (n) => `
-      <li class="note-item" data-id="${n.id}">
+      <li class="note-item" data-id="${escapeHtml(n.id)}">
         <span class="note-text">${escapeHtml(n.text)}</span>
         <button class="note-delete" aria-label="Elimina">✕</button>
       </li>

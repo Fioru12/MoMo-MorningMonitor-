@@ -1,4 +1,4 @@
-import { fetchAPI, escapeHtml, emptyState } from '../../state.js';
+import { fetchAPI, escapeHtml, emptyState, safeUrl } from '../../state.js';
 
 export function initNewsWidget() {
   loadNews();
@@ -21,7 +21,7 @@ export async function loadNews() {
     list.innerHTML = stories
       .map(
         (story, i) => `
-        <a href="${story.url}" target="_blank" class="news-item" style="animation-delay: ${i * 0.05}s">
+        <a href="${safeUrl(story.url)}" target="_blank" rel="noopener" class="news-item" style="animation-delay: ${i * 0.05}s">
           <div class="news-content">
             <div class="news-title">${escapeHtml(story.title)}</div>
             <div class="news-meta">

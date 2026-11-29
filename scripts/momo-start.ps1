@@ -2,6 +2,12 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $port = if ($env:PORT) { $env:PORT } else { 3100 }
+# Stessa porta del server: se c'è PORT=... nel .env, ha la precedenza sul default.
+$envFile = Join-Path $root '.env'
+if (-not $env:PORT -and (Test-Path $envFile)) {
+    $line = Get-Content $envFile | Where-Object { $_ -match '^\s*PORT\s*=\s*(\d+)' } | Select-Object -First 1
+    if ($line -match '(\d+)') { $port = $Matches[1] }
+}
 $url = "http://localhost:$port"
 
 function Test-MoMo {

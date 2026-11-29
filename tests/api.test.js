@@ -340,6 +340,21 @@ async function runTests() {
     failed++;
   }
 
+  // Test 16: API sconosciute → 404 JSON (non la pagina HTML), citazione del giorno locale
+  try {
+    const missing = await request('/api/non-esiste');
+    const quote = (await request('/api/quote')).data;
+    if (missing.status === 404 && missing.data.error && quote.content && quote.author) {
+      console.log('✅ Unknown API 404 & local quote');
+      passed++;
+    } else {
+      throw new Error('missing=' + missing.status + ', quote=' + JSON.stringify(quote));
+    }
+  } catch (err) {
+    console.log('❌ Unknown API 404 & local quote -', err.message);
+    failed++;
+  }
+
   // Test 12: rate limit — uso normale mai bloccato, PIN errato bloccato dopo 10 tentativi
   try {
     let blockedNormal = 0;

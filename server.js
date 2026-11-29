@@ -1,3 +1,10 @@
+// Carica .env se presente (Node >= 20.12). Le variabili già impostate nell'ambiente hanno la precedenza.
+try {
+  process.loadEnvFile();
+} catch {
+  // nessun .env: si usano i valori di default
+}
+
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -66,6 +73,7 @@ app.set('wsHandler', wsHandler);
 
 // Mount API Routes
 app.use('/api', apiRoutes);
+app.use('/api', (req, res) => res.status(404).json({ error: 'Endpoint non trovato' }));
 
 // SPA Fallback (MUST BE LAST)
 app.get('*', (req, res) => {

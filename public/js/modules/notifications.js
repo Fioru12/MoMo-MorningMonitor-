@@ -91,11 +91,7 @@ function getMorningConfig() {
 
 async function sendMorningBriefing() {
   const data = await fetch('/api/briefing').then((r) => r.json());
-  const tmp = document.createElement('div');
-  const lines = (data.bullets || []).map((b) => {
-    tmp.innerHTML = b; // i bullet arrivano già escapati dal server: qui li riportiamo a testo
-    return tmp.textContent;
-  });
+  const lines = data.bullets || [];
   sendNotification('☀️ Buongiorno da MoMo', { body: lines.join('\n'), tag: 'momo-morning' });
 }
 
@@ -117,7 +113,7 @@ function initMorningNotification() {
 
   const check = () => {
     const { enabled: on, time: at } = getMorningConfig();
-    if (!on || Notification.permission !== 'granted') return;
+    if (!on || !('Notification' in window) || Notification.permission !== 'granted') return;
     const now = new Date();
     const today = now.toDateString();
     const [h, m] = at.split(':').map(Number);

@@ -115,7 +115,7 @@ export async function loadTodos() {
       .map((t) => {
         const due = t.dueDate ? dueLabel(t.dueDate) : null;
         return `
-      <li class="todo-item ${t.priority ? 'priority' : ''} ${t.done ? 'is-done' : ''}" data-id="${t.id}">
+      <li class="todo-item ${t.priority ? 'priority' : ''} ${t.done ? 'is-done' : ''}" data-id="${escapeHtml(t.id)}">
         <input type="checkbox" class="todo-check" ${t.done ? 'checked' : ''} aria-label="Completato" />
         <span class="todo-main"><span class="todo-text ${t.done ? 'done' : ''}">${escapeHtml(t.text)}</span>${due ? `<span class="todo-due ${t.done ? '' : due.cls}">${due.text}</span>` : ''}</span>
         <button class="todo-flag" aria-label="${t.priority ? 'Togli priorità' : 'Priorità alta'}" title="Priorità">!</button>
@@ -163,5 +163,5 @@ export async function loadTodos() {
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
-  return div.innerHTML;
+  return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }

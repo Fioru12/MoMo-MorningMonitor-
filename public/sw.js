@@ -1,4 +1,4 @@
-const CACHE_NAME = 'momo-v9';
+const CACHE_NAME = 'momo-v10';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -55,3 +55,13 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => {
+      const open = wins.find((w) => new URL(w.url).origin === location.origin);
+      return open ? open.focus() : self.clients.openWindow('/');
+    })
+  );
+});

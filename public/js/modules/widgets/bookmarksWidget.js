@@ -1,4 +1,4 @@
-import { fetchAPI, showToast, playSound, escapeHtml, emptyState } from '../../state.js';
+import { fetchAPI, showToast, playSound, escapeHtml, emptyState, safeUrl } from '../../state.js';
 
 export function initBookmarksWidget() {
   const form = document.getElementById('bookmarksForm');
@@ -69,9 +69,9 @@ export async function loadBookmarks() {
     list.innerHTML = bookmarks
       .map(
         (b) => `
-      <li class="bookmark-item" data-id="${b.id}">
-        <a href="${b.url}" target="_blank" class="bookmark-link">
-          <img src="${getFaviconUrl(b.url)}" alt="" class="bookmark-favicon" width="16" height="16" onerror="this.style.display='none'" />
+      <li class="bookmark-item" data-id="${escapeHtml(b.id)}">
+        <a href="${safeUrl(b.url)}" target="_blank" rel="noopener" class="bookmark-link">
+          <img src="${safeUrl(getFaviconUrl(b.url))}" alt="" class="bookmark-favicon" width="16" height="16" />
           ${escapeHtml(b.name)}
         </a>
         <button class="bookmark-delete" aria-label="Elimina">✕</button>
@@ -79,6 +79,11 @@ export async function loadBookmarks() {
     `
       )
       .join('');
+
+    // La CSP blocca gli attributi onerror: il fallback dell'icona va registrato da qui.
+    list.querySelectorAll('.bookmark-favicon').forEach((img) => {
+      img.addEventListener('error', () => { img.style.display = 'none'; }, { once: true });
+    });
 
     list.querySelectorAll('.bookmark-delete').forEach((btn) => {
       btn.addEventListener('click', async (e) => {

@@ -51,7 +51,7 @@ export async function loadSnippets() {
     list.innerHTML = snippets
       .map(
         (s) => `
-      <div class="snippet-item" data-id="${s.id}">
+      <div class="snippet-item" data-id="${escapeHtml(s.id)}">
         <div class="snippet-info">
           <div class="snippet-title">${escapeHtml(s.title)} <span class="snippet-cat">${escapeHtml(s.category || 'CLI')}</span></div>
           <code class="snippet-cmd">${escapeHtml(s.command)}</code>
@@ -59,7 +59,7 @@ export async function loadSnippets() {
         <div class="snippet-actions">
           <button class="snippet-btn snippet-exec" data-command="${escapeHtml(s.command)}" title="Esegui nel Web Terminal (▶️)">▶️</button>
           <button class="snippet-btn snippet-copy" data-command="${escapeHtml(s.command)}" title="Copia negli appunti (📋)">📋</button>
-          <button class="snippet-btn snippet-del" data-id="${s.id}" title="Elimina snippet (✕)">✕</button>
+          <button class="snippet-btn snippet-del" data-id="${escapeHtml(s.id)}" title="Elimina snippet (✕)">✕</button>
         </div>
       </div>
     `

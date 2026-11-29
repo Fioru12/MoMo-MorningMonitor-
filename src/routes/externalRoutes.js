@@ -8,7 +8,7 @@ const { getCache, setCache } = require('../services/cacheService');
 const dbService = require('../../data/db');
 const { getCalendarEvents, eventsOnDay } = require('../services/calendarService');
 
-const QUOTES_API = 'https://api.quotable.io/random';
+const { getQuoteOfTheDay } = require('../services/quoteService');
 
 // --- Weather ---
 router.get('/weather', async (req, res) => {
@@ -46,18 +46,17 @@ router.get('/briefing', async (req, res) => {
     const cached = getCache('briefing');
     if (cached) return res.json(cached);
 
-    const [weatherRes, newsRes, todos, quoteRes, calRes] = await Promise.allSettled([
+    const [weatherRes, newsRes, todos, calRes] = await Promise.allSettled([
       getWeatherData().catch(() => null),
       getWorldNewsData().catch(() => []),
       dbService.getTodos().catch(() => []),
-      fetch(QUOTES_API, { signal: AbortSignal.timeout(2000) }).then((r) => r.json()).catch(() => null),
       getCalendarEvents(),
     ]);
 
     const weather = weatherRes.status === 'fulfilled' ? weatherRes.value : null;
     const news = newsRes.status === 'fulfilled' && Array.isArray(newsRes.value) ? newsRes.value.slice(0, 3) : [];
     const todosList = todos.status === 'fulfilled' ? todos.value : [];
-    const quote = quoteRes.status === 'fulfilled' && quoteRes.value ? quoteRes.value : null;
+    const quote = getQuoteOfTheDay();
 
     const todayEvents = calRes.status === 'fulfilled' ? eventsOnDay(calRes.value.events) : [];
     const pending = todosList.filter((t) => !t.done).length;
@@ -66,7 +65,7 @@ router.get('/briefing', async (req, res) => {
     const open = todosList.filter((t) => !t.done);
     const overdue = open.filter((t) => t.dueDate && t.dueDate < today).length;
     const dueToday = open.filter((t) => t.dueDate === today).length;
-    const escapeStr = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const escapeStr = (s) => String(s || '');
     const bullets = [
       weather && !weather.error ? `🌤️ ${escapeStr(weather.city)}: ${weather.temp}°C, ${escapeStr(weather.desc)} — tramonto ${escapeStr(weather.sunset)}` : '🌤️ Meteo non disponibile',
       news.length ? `📰 Top: "${escapeStr(news[0].title.slice(0, 70))}" — ${escapeStr(news[0].source)}` : '📰 Nessuna news',
@@ -97,25 +96,8 @@ router.get('/briefing', async (req, res) => {
 });
 
 // --- Quote ---
-router.get('/quote', async (req, res) => {
-  try {
-    const cached = getCache('quote_random');
-    if (cached) return res.json(cached);
-
-    const response = await fetch(QUOTES_API, { signal: AbortSignal.timeout(3000) });
-    const data = await response.json();
-    const result = {
-      content: data.content || 'La vita è ciò che accade mentre fai altri piani.',
-      author: data.author || 'John Lennon',
-    };
-    setCache('quote_random', result, 10 * 60 * 1000);
-    res.json(result);
-  } catch {
-    res.json({
-      content: 'La vita è ciò che accade mentre fai altri piani.',
-      author: 'John Lennon',
-    });
-  }
+router.get('/quote', (req, res) => {
+  res.json(getQuoteOfTheDay());
 });
 
 // --- Markets ---

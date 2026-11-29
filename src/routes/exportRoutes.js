@@ -13,10 +13,13 @@ router.get('/export/:type', async (req, res) => {
     else if (type === 'snippets') items = await dbService.getSnippets();
 
     if (['todos', 'notes', 'bookmarks', 'snippets'].includes(type)) {
-      if (!items.length) {
-        return res.status(400).json({ error: 'Nessun elemento da esportare' });
-      }
-      const headers = Object.keys(items[0]);
+      const EMPTY_HEADERS = {
+        todos: ['id', 'text', 'done', 'createdAt', 'dueDate', 'priority'],
+        notes: ['id', 'text', 'createdAt'],
+        bookmarks: ['id', 'name', 'url', 'createdAt'],
+        snippets: ['id', 'title', 'command', 'category', 'createdAt'],
+      };
+      const headers = items.length ? Object.keys(items[0]) : EMPTY_HEADERS[type];
       const csvRows = [headers.join(',')];
       for (const item of items) {
         const row = headers.map((h) => {

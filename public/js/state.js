@@ -77,7 +77,13 @@ export function playSound(type) {
 export function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text || '';
-  return div.innerHTML;
+  return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// Solo link http(s): un URL "javascript:" (da un feed RSS o da un backup importato) diventerebbe codice eseguibile.
+export function safeUrl(url) {
+  const value = String(url || '').trim();
+  return /^https?:\/\//i.test(value) ? escapeHtml(value) : '#';
 }
 
 export function emptyState(icon, text) {

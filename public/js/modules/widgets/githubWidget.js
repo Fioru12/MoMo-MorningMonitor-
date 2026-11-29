@@ -1,4 +1,4 @@
-import { fetchAPI, escapeHtml, emptyState } from '../../state.js';
+import { fetchAPI, escapeHtml, emptyState, safeUrl } from '../../state.js';
 
 export function initGithubWidget() {
   loadGitHub();
@@ -19,7 +19,7 @@ export async function loadGitHub() {
     }
 
     userEl.innerHTML = `
-      <img src="${data.user.avatar}" alt="Avatar" class="github-avatar" />
+      <img src="${safeUrl(data.user.avatar)}" alt="Avatar" class="github-avatar" />
       <div class="github-info">
         <div class="github-name">${escapeHtml(data.user.name || data.user.login)}</div>
         <div class="github-stats">
@@ -38,13 +38,13 @@ export async function loadGitHub() {
     reposEl.innerHTML = data.repos
       .map(
         (repo) => `
-      <a href="https://github.com/${data.user.login}/${repo.name}" target="_blank" class="github-repo">
-        <div class="repo-name">${repo.name}</div>
-        <div class="repo-desc">${repo.description || 'Nessuna descrizione'}</div>
+      <a href="${safeUrl(`https://github.com/${encodeURIComponent(data.user.login)}/${encodeURIComponent(repo.name)}`)}" target="_blank" rel="noopener" class="github-repo">
+        <div class="repo-name">${escapeHtml(repo.name)}</div>
+        <div class="repo-desc">${escapeHtml(repo.description || 'Nessuna descrizione')}</div>
         <div class="repo-meta">
           <span>⭐ ${repo.stars}</span>
           <span>🍴 ${repo.forks}</span>
-          <span>💻 ${repo.language || 'N/A'}</span>
+          <span>💻 ${escapeHtml(repo.language || 'N/A')}</span>
         </div>
       </a>
     `

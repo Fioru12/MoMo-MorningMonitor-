@@ -130,3 +130,19 @@ test('todo con priorità e scadenza: badge "Oggi" e compare nel calendario', asy
   await expect(page.locator('#todoPriorityBtn')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#calendarEvents')).toContainText('Pagare la bolletta');
 });
+
+test('un backup con link "javascript:" non produce link eseguibili né errori CSP', async ({ page }) => {
+  const cspErrors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && /Content Security Policy/.test(m.text())) cspErrors.push(m.text()); });
+  await page.request.post('/api/backup/import', {
+    data: {
+      app: 'momo',
+      bookmarks: [{ id: 'x"><b id="pwn">', name: 'Cattivo', url: 'javascript:alert(1)', createdAt: new Date().toISOString() }],
+    },
+  });
+  await openDashboard(page);
+  const link = page.locator('.bookmark-link', { hasText: 'Cattivo' });
+  await expect(link).toHaveAttribute('href', '#');
+  await expect(page.locator('#pwn')).toHaveCount(0);
+  expect(cspErrors).toEqual([]);
+});
