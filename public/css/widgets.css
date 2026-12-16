@@ -621,13 +621,13 @@ body[data-wall="city"]::before {
   filter: none !important;
   animation: none !important;
 }
-body[data-wall="mountains"]::before { --wall-image: url('/wallpapers/mountains.jpg'); }
-body[data-wall="ocean-photo"]::before { --wall-image: url('/wallpapers/ocean-photo.jpg'); }
-body[data-wall="forest-photo"]::before { --wall-image: url('/wallpapers/forest-photo.jpg'); }
-body[data-wall="stars"]::before { --wall-image: url('/wallpapers/stars.jpg'); }
-body[data-wall="aurora-photo"]::before { --wall-image: url('/wallpapers/aurora-photo.jpg'); }
-body[data-wall="desert"]::before { --wall-image: url('/wallpapers/desert.jpg'); }
-body[data-wall="city"]::before { --wall-image: url('/wallpapers/city.jpg'); }
+body[data-wall="mountains"]::before { --wall-image: url('/wallpapers/mountains.webp'); }
+body[data-wall="ocean-photo"]::before { --wall-image: url('/wallpapers/ocean-photo.webp'); }
+body[data-wall="forest-photo"]::before { --wall-image: url('/wallpapers/forest-photo.webp'); }
+body[data-wall="stars"]::before { --wall-image: url('/wallpapers/stars.webp'); }
+body[data-wall="aurora-photo"]::before { --wall-image: url('/wallpapers/aurora-photo.webp'); }
+body[data-wall="desert"]::before { --wall-image: url('/wallpapers/desert.webp'); }
+body[data-wall="city"]::before { --wall-image: url('/wallpapers/city.webp'); }
 body[data-wall="mountains"] .bg-orb,
 body[data-wall="ocean-photo"] .bg-orb,
 body[data-wall="forest-photo"] .bg-orb,
