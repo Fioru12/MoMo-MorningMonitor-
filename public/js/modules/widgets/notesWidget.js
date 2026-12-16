@@ -1,4 +1,4 @@
-import { fetchAPI, showToast, playSound, escapeHtml, emptyState } from '../../state.js';
+import { fetchAPI, showToast, playSound, escapeHtml, emptyState, errorState } from '../../state.js';
 
 export function initNotesWidget() {
   const form = document.getElementById('notesForm');
@@ -64,6 +64,7 @@ export async function loadNotes() {
       });
     });
   } catch {
-    showToast('⚠️ Errore caricamento note');
+    const errList = document.getElementById('notesList');
+    if (errList) errList.innerHTML = errorState('Impossibile caricare le note', loadNotes);
   }
 }

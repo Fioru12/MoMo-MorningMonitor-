@@ -173,3 +173,15 @@ test('un widget nascosto a mano resta nascosto dopo il ricaricamento', async ({ 
   await page.reload();
   await expect(page.locator('.grid-stack-item[gs-id="todo"]')).toBeHidden();
 });
+
+test('ricerca globale Ctrl+K: trova un todo e porta al widget', async ({ page, request }) => {
+  await request.post('/api/todos', { data: { text: 'Comprare zucchero di canna' } });
+  await openDashboard(page);
+  await page.keyboard.press('Control+k');
+  await page.locator('#cmdPaletteInput').fill('zucchero');
+  const result = page.locator('#paletteDyn .palette-result', { hasText: 'Comprare zucchero di canna' });
+  await expect(result).toHaveClass(/active/);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#cmdPaletteOverlay')).not.toHaveClass(/visible/);
+  await expect(page.locator('.grid-stack-item[gs-id="todo"]')).toHaveClass(/palette-flash/);
+});

@@ -1,4 +1,4 @@
-import { fetchAPI, escapeHtml, emptyState, formatBytes } from '../../state.js';
+import { fetchAPI, escapeHtml, emptyState, errorState, formatBytes } from '../../state.js';
 
 export function initNetworkWidget() {
   loadNetwork();
@@ -36,6 +36,6 @@ export async function loadNetwork() {
 
     info.innerHTML = html;
   } catch {
-    if (info) info.innerHTML = emptyState('⚠️', 'Errore caricamento rete');
+    if (info) info.innerHTML = errorState('Errore caricamento rete');
   }
 }

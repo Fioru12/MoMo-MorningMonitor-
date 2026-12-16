@@ -1,4 +1,4 @@
-import { fetchAPI, showToast, playSound, escapeHtml, emptyState, safeUrl } from '../../state.js';
+import { fetchAPI, showToast, playSound, escapeHtml, emptyState, safeUrl, errorState } from '../../state.js';
 
 export function initBookmarksWidget() {
   const form = document.getElementById('bookmarksForm');
@@ -98,7 +98,8 @@ export async function loadBookmarks() {
       });
     });
   } catch {
-    showToast('⚠️ Errore caricamento bookmarks');
+    const errList = document.getElementById('bookmarksList');
+    if (errList) errList.innerHTML = errorState('Impossibile caricare i segnalibri', loadBookmarks);
   }
 }
 

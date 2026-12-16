@@ -11,57 +11,96 @@ export function initCommandPalette() {
   const cmdPaletteInput = document.getElementById('cmdPaletteInput');
   if (!cmdPaletteOverlay) return;
 
+  let data = null;
+  let activeIdx = -1;
+
+  async function loadData() {
+    const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    const [todos, notes, bookmarks, snippets] = await Promise.all([get('/api/todos'), get('/api/notes'), get('/api/bookmarks'), get('/api/snippets')]);
+    data = [
+      ...todos.map((t) => ({ icon: t.done ? '☑️' : '✅', label: t.text, hint: 'Todo', run: () => goToWidget('todo') })),
+      ...notes.map((n) => ({ icon: '📝', label: n.text, hint: 'Nota', run: () => goToWidget('notes') })),
+      ...bookmarks.map((b) => ({ icon: '🔖', label: b.name, extra: b.url, hint: 'Apri', run: () => window.open(b.url, '_blank', 'noopener') })),
+      ...snippets.map((sn) => ({ icon: '⌨️', label: sn.title, extra: sn.command, hint: 'Copia', run: () => navigator.clipboard?.writeText(sn.command) })),
+      ...[...document.querySelectorAll('.grid-stack-item[gs-id]')].filter((el) => el.offsetParent !== null).map((el) => ({
+        icon: '◧', label: el.querySelector('.widget-title, h2, h3')?.textContent.trim() || el.getAttribute('gs-id'), hint: 'Vai al widget',
+        run: () => goToWidget(el.getAttribute('gs-id')),
+      })),
+    ];
+  }
+
+  function goToWidget(id) {
+    const el = document.querySelector(`.grid-stack-item[gs-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('palette-flash');
+    setTimeout(() => el.classList.remove('palette-flash'), 1500);
+  }
+
+  function visibleItems() {
+    return [...document.querySelectorAll('#cmdPaletteResults .cmd-palette-item')].filter((el) => el.style.display !== 'none');
+  }
+
+  function setActive(i) {
+    const items = visibleItems();
+    items.forEach((el) => el.classList.remove('active'));
+    if (!items.length) { activeIdx = -1; return; }
+    activeIdx = (i + items.length) % items.length;
+    items[activeIdx].classList.add('active');
+    items[activeIdx].scrollIntoView({ block: 'nearest' });
+  }
+
   function toggleCmdPalette(open) {
     if (open) {
       cmdPaletteOverlay.classList.add('visible');
+      cmdPaletteOverlay.setAttribute('aria-hidden', 'false');
       cmdPaletteInput.value = '';
       cmdPaletteInput.focus();
+      data = null;
+      loadData().then(() => renderPalette(cmdPaletteInput.value));
       renderPalette('');
     } else {
       cmdPaletteOverlay.classList.remove('visible');
+      cmdPaletteOverlay.setAttribute('aria-hidden', 'true');
     }
   }
 
   function renderPalette(q) {
     const results = document.getElementById('cmdPaletteResults');
     if (!results) return;
-    if (!q) {
-      results.querySelectorAll('.cmd-palette-item').forEach((el) => (el.style.display = ''));
-      return;
-    }
-    const query = q.toLowerCase();
-    results.querySelectorAll('.cmd-palette-item').forEach((el) => {
-      el.style.display = el.textContent.toLowerCase().includes(query) ? '' : 'none';
+    const query = q.trim().toLowerCase();
+    results.querySelectorAll('.cmd-palette-item[data-action]').forEach((el) => {
+      el.style.display = !query || el.textContent.toLowerCase().includes(query) ? '' : 'none';
     });
-
     let dyn = document.getElementById('paletteDyn');
     if (!dyn) {
       dyn = document.createElement('div');
       dyn.id = 'paletteDyn';
       results.appendChild(dyn);
     }
-    dyn.innerHTML = '';
-    Promise.all([
-      fetch('/api/todos').then((r) => r.json()).catch(() => []),
-      fetch('/api/notes').then((r) => r.json()).catch(() => []),
-      fetch('/api/bookmarks').then((r) => r.json()).catch(() => []),
-    ]).then(([todos, notes, bookmarks]) => {
-      const items = [
-        ...todos.map((t) => ({ label: '✅ ' + t.text, text: t.text })),
-        ...notes.map((n) => ({ label: '📝 ' + n.text.slice(0, 40), text: n.text })),
-        ...bookmarks.map((b) => ({ label: '🔖 ' + b.name, text: b.name + ' ' + b.url })),
-      ]
-        .filter((i) => i.text.toLowerCase().includes(query))
-        .slice(0, 5);
-      dyn.innerHTML = items.map((i) => `<div class="cmd-palette-item" style="color:var(--text-secondary)">${escapeHtml(i.label)}</div>`).join('');
+    const matches = query && data
+      ? data.filter((i) => (i.label + ' ' + (i.extra || '')).toLowerCase().includes(query)).slice(0, 12)
+      : [];
+    dyn.innerHTML = matches.map((i, n) => `<div class="cmd-palette-item palette-result" data-idx="${n}">${i.icon} <span class="palette-label">${escapeHtml(i.label.slice(0, 80))}</span>${i.extra ? ` <span class="palette-extra">${escapeHtml(i.extra.slice(0, 60))}</span>` : ''}<span class="palette-hint">${i.hint}</span></div>`).join('');
+    dyn.querySelectorAll('.palette-result').forEach((el) => {
+      el.addEventListener('click', () => { matches[+el.dataset.idx].run(); toggleCmdPalette(false); });
     });
+    if (query && data && !matches.length && !visibleItems().length) {
+      dyn.innerHTML = '<div class="palette-empty">Nessun risultato</div>';
+    }
+    setActive(query ? 0 : -1);
   }
 
   if (cmdPaletteInput) {
     let paletteDebounce;
     cmdPaletteInput.addEventListener('input', () => {
       clearTimeout(paletteDebounce);
-      paletteDebounce = setTimeout(() => renderPalette(cmdPaletteInput.value), 250);
+      paletteDebounce = setTimeout(() => renderPalette(cmdPaletteInput.value), 120);
+    });
+    cmdPaletteInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIdx + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIdx - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); visibleItems()[Math.max(activeIdx, 0)]?.click(); }
     });
   }
 
@@ -69,7 +108,7 @@ export function initCommandPalette() {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       toggleCmdPalette(!cmdPaletteOverlay.classList.contains('visible'));
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' && cmdPaletteOverlay.classList.contains('visible')) {
       toggleCmdPalette(false);
     }
   });

@@ -1,4 +1,4 @@
-import { fetchAPI, emptyState, escapeHtml, showToast } from '../../state.js';
+import { fetchAPI, emptyState, errorState, escapeHtml, showToast } from '../../state.js';
 
 let events = [];
 let selectedDay = null;
@@ -129,6 +129,6 @@ export async function loadCalendar() {
     renderEvents(cal);
   } catch {
     const grid = document.getElementById('calendarGrid');
-    if (grid) grid.innerHTML = emptyState('⚠️', 'Errore caricamento calendario');
+    if (grid) grid.innerHTML = errorState('Errore caricamento calendario', loadCalendar);
   }
 }

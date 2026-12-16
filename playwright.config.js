@@ -20,6 +20,8 @@ module.exports = defineConfig({
     env: {
       PORT: String(PORT),
       TERMINAL_PIN: '000000',
+      // Il test dei widget personalizzati interroga questo stesso server su 127.0.0.1.
+      MOMO_ALLOW_PRIVATE_WIDGET_URLS: 'true',
       MOMO_DB_PATH: path.join(os.tmpdir(), `momo-e2e-${Date.now()}.sqlite`),
     },
   },

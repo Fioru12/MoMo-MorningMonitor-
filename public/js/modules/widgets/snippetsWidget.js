@@ -1,4 +1,4 @@
-import { fetchAPI, showToast, playSound, escapeHtml, emptyState } from '../../state.js';
+import { fetchAPI, showToast, playSound, escapeHtml, emptyState, errorState } from '../../state.js';
 import { executeCommand } from './terminalWidget.js';
 
 export function initSnippetsWidget() {
@@ -103,6 +103,6 @@ export async function loadSnippets() {
     });
   } catch {
     const list = document.getElementById('snippetsList');
-    if (list) list.innerHTML = emptyState('⚠️', 'Errore caricamento snippet');
+    if (list) list.innerHTML = errorState('Errore caricamento snippet', loadSnippets);
   }
 }

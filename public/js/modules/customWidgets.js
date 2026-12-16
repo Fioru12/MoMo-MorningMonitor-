@@ -143,6 +143,33 @@ async function load(c, force = false) {
   }
 }
 
+// ---------- Modelli pronti ----------
+export const TEMPLATES = {
+  meteo: { type: 'json', title: 'Meteo Roma', icon: '🌤️', display: 'values', refresh: 30,
+    url: 'https://api.open-meteo.com/v1/forecast?latitude=41.9&longitude=12.5&current=temperature_2m,relative_humidity_2m,wind_speed_10m',
+    fields: 'Temperatura = current.temperature_2m | °C\nUmidità = current.relative_humidity_2m | %\nVento = current.wind_speed_10m | km/h' },
+  crypto: { type: 'json', title: 'Criptovalute', icon: '🪙', display: 'values', refresh: 10,
+    url: 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=eur',
+    fields: 'Bitcoin = bitcoin.eur | €\nEthereum = ethereum.eur | €\nSolana = solana.eur | €' },
+  cambi: { type: 'json', title: 'Cambio valute', icon: '💱', display: 'values', refresh: 60,
+    url: 'https://api.frankfurter.app/latest?from=EUR&to=USD,GBP,CHF,JPY',
+    fields: '1€ in USD = rates.USD\n1€ in GBP = rates.GBP\n1€ in CHF = rates.CHF\n1€ in JPY = rates.JPY' },
+  hn: { type: 'rss', title: 'Hacker News', icon: '🟧', url: 'https://hnrss.org/frontpage', limit: 8, refresh: 30 },
+  ansa: { type: 'rss', title: 'ANSA', icon: '📰', url: 'https://www.ansa.it/sito/ansait_rss.xml', limit: 8, refresh: 30 },
+  github: { type: 'json', title: 'Stato GitHub', icon: '🐙', display: 'values', refresh: 15,
+    url: 'https://www.githubstatus.com/api/v2/status.json', fields: 'Stato = status.description' },
+};
+
+function applyTemplate() {
+  const t = TEMPLATES[$('cwTemplate').value];
+  if (!t) return;
+  const map = { cwType: 'type', cwTitle: 'title', cwIcon: 'icon', cwUrl: 'url', cwDisplay: 'display', cwFields: 'fields', cwLimit: 'limit', cwRefresh: 'refresh' };
+  for (const [field, key] of Object.entries(map)) if (t[key] !== undefined) $(field).value = t[key];
+  for (const f of ['cwHeaders', 'cwListPath', 'cwItemTitle', 'cwItemSubtitle', 'cwItemLink']) $(f).value = '';
+  $('cwPreview').hidden = true;
+  syncEditorType();
+}
+
 // ---------- Editor ----------
 const $ = (id) => document.getElementById(id);
 
@@ -166,6 +193,8 @@ export function openEditor(id = null) {
     $(field).value = c[key] ?? '';
   }
   $('cwDelete').hidden = !id;
+  $('cwTemplateRow').hidden = !!id;
+  $('cwTemplate').value = '';
   $('cwPreview').hidden = true;
   syncEditorType();
   $('customWidgetOverlay').classList.add('visible');
@@ -253,6 +282,7 @@ export async function initCustomWidgets() {
   configs.forEach(mount);
 
   $('cwType')?.addEventListener('change', syncEditorType);
+  $('cwTemplate')?.addEventListener('change', applyTemplate);
   $('cwDisplay')?.addEventListener('change', syncEditorType);
   $('cwForm')?.addEventListener('submit', save);
   $('cwPreviewBtn')?.addEventListener('click', preview);

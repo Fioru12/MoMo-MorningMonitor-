@@ -1,4 +1,4 @@
-import { fetchAPI, escapeHtml, emptyState, formatBytes } from '../../state.js';
+import { fetchAPI, escapeHtml, emptyState, errorState, formatBytes } from '../../state.js';
 
 export function initStorageWidget() {
   loadStorage();
@@ -39,6 +39,6 @@ export async function loadStorage() {
       })
       .join('');
   } catch {
-    if (info) info.innerHTML = emptyState('⚠️', 'Errore caricamento storage');
+    if (info) info.innerHTML = errorState('Errore caricamento storage');
   }
 }

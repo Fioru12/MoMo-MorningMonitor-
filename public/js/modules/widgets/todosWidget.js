@@ -1,4 +1,4 @@
-import { showToast, playSound } from '../../state.js';
+import { showToast, playSound, errorState } from '../../state.js';
 import { loadCalendar } from './calendarWidget.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -156,7 +156,8 @@ export async function loadTodos() {
     // Le scadenze compaiono nel calendario: aggiornalo quando cambiano i todo.
     loadCalendar();
   } catch {
-    showToast('⚠️ Errore caricamento todo');
+    const errList = document.getElementById('todoList');
+    if (errList) errList.innerHTML = errorState('Impossibile caricare i todo', loadTodos);
   }
 }
 

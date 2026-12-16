@@ -350,6 +350,17 @@
         <button type="button" class="wm-close" id="cwClose" aria-label="Chiudi">✕</button>
       </div>
       <div class="cw-body">
+        <label class="cw-field" id="cwTemplateRow">Parti da un modello
+          <select id="cwTemplate" class="todo-input">
+            <option value="">— Vuoto —</option>
+            <option value="meteo">🌤️ Meteo (Open-Meteo)</option>
+            <option value="crypto">🪙 Criptovalute (CoinGecko)</option>
+            <option value="cambi">💱 Cambio valute (Frankfurter)</option>
+            <option value="hn">🟧 Hacker News</option>
+            <option value="ansa">📰 Notizie ANSA</option>
+            <option value="github">🐙 Stato GitHub</option>
+          </select>
+        </label>
         <label class="cw-field">Tipo
           <select id="cwType" class="todo-input">
             <option value="json">🔌 API JSON</option>

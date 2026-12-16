@@ -1,4 +1,4 @@
-import { fetchAPI, escapeHtml, emptyState, safeUrl } from '../../state.js';
+import { fetchAPI, escapeHtml, emptyState, errorState, safeUrl } from '../../state.js';
 
 export function initNewsWidget() {
   loadNews();
@@ -36,7 +36,7 @@ export async function loadNews() {
 
     updateTicker(stories);
   } catch {
-    if (list) list.innerHTML = emptyState('⚠️', 'Errore caricamento notizie');
+    if (list) list.innerHTML = errorState('Errore caricamento notizie');
   }
 }
 

@@ -1,4 +1,4 @@
-import { fetchAPI, emptyState } from '../../state.js';
+import { fetchAPI, emptyState, errorState } from '../../state.js';
 
 export function initServicesWidget() {
   loadServices();
@@ -31,6 +31,6 @@ export async function loadServices() {
       )
       .join('');
   } catch {
-    if (list) list.innerHTML = emptyState('⚠️', 'Errore caricamento servizi');
+    if (list) list.innerHTML = errorState('Errore caricamento servizi');
   }
 }

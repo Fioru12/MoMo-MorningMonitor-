@@ -1,4 +1,4 @@
-import { fetchAPI, escapeHtml, emptyState, safeUrl } from '../../state.js';
+import { fetchAPI, escapeHtml, emptyState, errorState, safeUrl } from '../../state.js';
 
 export function initGithubWidget() {
   loadGitHub();
@@ -14,7 +14,7 @@ export async function loadGitHub() {
     if (!userEl || !reposEl) return;
 
     if (!data.user) {
-      userEl.innerHTML = emptyState('⚠️', 'Errore caricamento GitHub');
+      userEl.innerHTML = errorState('Errore caricamento GitHub');
       return;
     }
 
@@ -51,6 +51,6 @@ export async function loadGitHub() {
       )
       .join('');
   } catch {
-    if (userEl) userEl.innerHTML = emptyState('⚠️', 'Errore caricamento GitHub');
+    if (userEl) userEl.innerHTML = errorState('Errore caricamento GitHub');
   }
 }

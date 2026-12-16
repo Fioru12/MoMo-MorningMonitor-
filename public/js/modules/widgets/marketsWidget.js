@@ -1,4 +1,4 @@
-import { fetchAPI, escapeHtml, emptyState, formatPrice, setWidgetTimestamp } from '../../state.js';
+import { fetchAPI, escapeHtml, emptyState, errorState, formatPrice, setWidgetTimestamp } from '../../state.js';
 
 export function initMarketsWidget() {
   loadMarkets();
@@ -63,7 +63,7 @@ export async function loadMarketWidget(type, listId, timestampId) {
       .join('');
     if (timestampId) setWidgetTimestamp(timestampId.replace('Timestamp', ''));
   } catch {
-    if (list) list.innerHTML = emptyState('⚠️', 'Errore caricamento');
+    if (list) list.innerHTML = errorState('Errore caricamento');
   }
 }
 
