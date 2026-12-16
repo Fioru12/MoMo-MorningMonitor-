@@ -18,7 +18,7 @@
     "widget",
     "personal"
   ],
-  "license": "MIT",
+  "license": "UNLICENSED",
   "dependencies": {
     "chart.js": "^4.4.1",
     "compression": "^1.8.1",
