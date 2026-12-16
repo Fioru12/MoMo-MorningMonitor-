@@ -105,37 +105,43 @@ router.get('/network', async (req, res) => {
 });
 
 // --- Services ---
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const execFileAsync = promisify(execFile);
+
 router.get('/services', async (req, res) => {
   try {
+    const cached = getCache('services_status');
+    if (cached) return res.json(cached);
+
+    let serviceList;
     if (process.platform === 'win32') {
       const winServices = ['W3SVC', 'Spooler', 'Dhcp', 'Dnscache', 'EventLog', 'Themes', 'AudioSrv'];
-      const serviceList = winServices.map((svc) => {
-        try {
-          const result = require('child_process')
-            .execSync(`sc query "${svc}" 2>&1`, { encoding: 'utf8' })
-            .toString();
-          const isRunning = result.includes('RUNNING');
-          return { name: svc, status: isRunning ? 'running' : 'stopped' };
-        } catch {
-          return { name: svc, status: 'not-found' };
-        }
-      });
-      res.json(serviceList);
+      serviceList = await Promise.all(
+        winServices.map(async (svc) => {
+          try {
+            const { stdout } = await execFileAsync('sc', ['query', svc], { encoding: 'utf8', timeout: 3000 });
+            return { name: svc, status: stdout.includes('RUNNING') ? 'running' : 'stopped' };
+          } catch {
+            return { name: svc, status: 'not-found' };
+          }
+        })
+      );
     } else {
       const defaultServices = ['nginx', 'apache2', 'mysql', 'postgresql', 'redis', 'docker', 'ssh', 'cron'];
-      const serviceList = defaultServices.map((svc) => {
-        try {
-          const result = require('child_process')
-            .execSync(`systemctl is-active ${svc} 2>&1`)
-            .toString()
-            .trim();
-          return { name: svc, status: result === 'active' ? 'running' : 'stopped' };
-        } catch {
-          return { name: svc, status: 'not-found' };
-        }
-      });
-      res.json(serviceList);
+      serviceList = await Promise.all(
+        defaultServices.map(async (svc) => {
+          try {
+            const { stdout } = await execFileAsync('systemctl', ['is-active', svc], { encoding: 'utf8', timeout: 3000 });
+            return { name: svc, status: stdout.trim() === 'active' ? 'running' : 'stopped' };
+          } catch {
+            return { name: svc, status: 'not-found' };
+          }
+        })
+      );
     }
+    setCache('services_status', serviceList, 15000);
+    res.json(serviceList);
   } catch {
     res.json([]);
   }

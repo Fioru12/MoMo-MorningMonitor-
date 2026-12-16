@@ -187,6 +187,20 @@ router.put('/settings/:key', async (req, res) => {
 router.get('/backup/export', async (req, res) => {
   try {
     const data = await dbService.exportAll();
+    const redact = req.query.redactSecrets === '1' || req.query.redactSecrets === 'true';
+    if (redact && data.settings && data.settings['momo-custom-widgets']) {
+      try {
+        const list = JSON.parse(data.settings['momo-custom-widgets']);
+        if (Array.isArray(list)) {
+          data.settings = {
+            ...data.settings,
+            'momo-custom-widgets': JSON.stringify(list.map(({ headers: _h, ...rest }) => rest)),
+          };
+        }
+      } catch {
+        // lascia intatto se non JSON valido
+      }
+    }
     const date = new Date().toISOString().slice(0, 10);
     res.setHeader('Content-Disposition', `attachment; filename="momo-backup-${date}.json"`);
     res.json({ app: 'momo', version: 1, exportedAt: new Date().toISOString(), ...data });
