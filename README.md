@@ -6,7 +6,7 @@
 ![Express](https://img.shields.io/badge/Express-4.21-000?logo=express&style=flat-square)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&style=flat-square)
 ![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square)
-![CI](https://img.shields.io/badge/CI-passing-brightgreen?style=flat-square)
+[![CI](https://github.com/Fioru12/MoMo-MorningMonitor-/actions/workflows/ci.yml/badge.svg)](https://github.com/Fioru12/MoMo-MorningMonitor-/actions/workflows/ci.yml)
 ![WebSocket](https://img.shields.io/badge/WebSocket-real--time-4FC08D?style=flat-square)
 ![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?style=flat-square)
 
@@ -61,10 +61,11 @@ Meteo, focus del giorno, briefing, sistema e tanto altro in un'unica dashboard p
 - Backup automatico del database: una copia al giorno in `data/backups/`, ultime 7 conservate
 - Installabile come PWA, con supporto offline via service worker
 
-### 🛡️ Sicurezza & affidabilità
+### 🛡️ Sicurezza & affidabilità (Modello Local-First)
+- **Modello di minaccia:** MoMo è pensato per girare sul proprio PC (`HOST=127.0.0.1` di default) senza account utente; non va esposto direttamente su Internet o reti non fidate.
+- **Protezione SSRF sui widget personalizzati:** `customWidgetService` risolve il DNS, blocca indirizzi privati/loopback/link-local (`127.0.0.1`, `10.x`, `192.168.x`, `169.254.169.254`, `::1`), valida ogni redirect e interrompe lo streaming oltre 1 MB.
 - Helmet.js per gli header HTTP, rate limiting e compressione
-- Il server risponde solo al tuo PC per default (non è raggiungibile da altri dispositivi a meno che tu non lo esponga esplicitamente)
-- Web Terminal protetto da PIN (generato automaticamente o impostato da te)
+- Web Terminal disattivato su host non locali e protetto da PIN (confronto `timingSafeEqual` + rate limit)
 - Persistenza su SQLite con migrazione automatica dai vecchi dati JSON
 - Export dati (todo, note, metriche di sistema) in CSV
 

@@ -357,6 +357,7 @@ async function runTests() {
 
   // Test 17: widget personalizzati — anteprima JSON e Atom, dati del widget salvato, errori chiari
   try {
+    process.env.MOMO_ALLOW_PRIVATE_WIDGET_URLS = 'true';
     const json = { 'Content-Type': 'application/json' };
     const atom = '<feed><entry><title>Rilascio &amp; note</title><link href="https://example.com/r1"/><updated>2026-11-20T10:00:00Z</updated></entry></feed>';
     const mock = http.createServer((req, res) => {
@@ -386,6 +387,35 @@ async function runTests() {
     }
   } catch (err) {
     console.log('❌ Custom widgets -', err.message);
+    failed++;
+  } finally {
+    delete process.env.MOMO_ALLOW_PRIVATE_WIDGET_URLS;
+  }
+
+  // Test 18: protezione SSRF sui widget personalizzati (blocca localhost, LAN, cloud metadata e IPv6 loopback)
+  try {
+    const json = { 'Content-Type': 'application/json' };
+    const targets = [
+      'http://127.0.0.1:3995/secret',
+      'http://localhost:3100/api/health',
+      'http://192.168.1.1/admin',
+      'http://169.254.169.254/latest/meta-data/',
+      'http://[::1]:3100/api/health',
+    ];
+    let allBlocked = true;
+    for (const url of targets) {
+      const r = await request('/api/custom/preview', { method: 'POST', headers: json, body: { type: 'json', url } });
+      if (r.status !== 502 || !/SSRF/i.test(String(r.data?.error || ''))) {
+        allBlocked = false;
+        throw new Error(`SSRF target not blocked: ${url} -> status=${r.status} err=${r.data?.error}`);
+      }
+    }
+    if (allBlocked) {
+      console.log('✅ Custom widgets SSRF guard - Blocks loopback, LAN, metadata & IPv6 localhost');
+      passed++;
+    }
+  } catch (err) {
+    console.log('❌ Custom widgets SSRF guard -', err.message);
     failed++;
   }
 
