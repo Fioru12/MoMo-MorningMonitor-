@@ -185,3 +185,13 @@ test('ricerca globale Ctrl+K: trova un todo e porta al widget', async ({ page, r
   await expect(page.locator('#cmdPaletteOverlay')).not.toHaveClass(/visible/);
   await expect(page.locator('.grid-stack-item[gs-id="todo"]')).toHaveClass(/palette-flash/);
 });
+
+test('sul telefono i widget stanno in una colonna e il layout desktop non cambia', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openDashboard(page);
+  const before = await page.evaluate(() => localStorage.getItem('momo-grid-layout-v10'));
+  expect(await page.evaluate(() => document.querySelector('.grid-stack').gridstack.getColumn())).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => localStorage.getItem('momo-grid-layout-v10'))).toBe(before);
+});

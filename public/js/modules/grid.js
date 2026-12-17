@@ -1,4 +1,4 @@
-import { state } from '../state.js';
+import { state, showToast } from '../state.js';
 
 export const LAYOUT_KEY = 'momo-grid-layout-v10';
 
@@ -29,6 +29,8 @@ export function initMomoGrid() {
       disableResize: true,
       cellHeightThrottle: 100,
       minRow: 1,
+      // Su schermi stretti (telefono) i widget si impilano in una colonna unica.
+      columnOpts: { breakpoints: [{ w: 700, c: 1 }], layout: 'list' },
     },
     el
   );
@@ -44,7 +46,11 @@ export function initMomoGrid() {
     momoGrid.save(true);
   }
 
+  const isMobileLayout = () => momoGrid.getColumn() !== 12;
+
   function saveLayout() {
+    // Il layout a colonna unica è derivato: non deve sovrascrivere quello desktop.
+    if (isMobileLayout()) return;
     localStorage.setItem(LAYOUT_KEY, JSON.stringify(momoGrid.save(false)));
   }
   momoGrid.on('change', saveLayout);
@@ -60,6 +66,10 @@ export function initMomoGrid() {
   const floatingText = floatingBar ? floatingBar.querySelector('.grid-edit-bar-text span') : null;
 
   function setEditing(on) {
+    if (on && isMobileLayout()) {
+      showToast('La griglia si modifica da uno schermo più largo');
+      return;
+    }
     editing = on;
     momoGrid.enableMove(on);
     momoGrid.enableResize(on);

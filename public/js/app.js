@@ -69,6 +69,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   initCommandPalette();
   initKeyboardShortcuts();
 
+  // Scorciatoia dell'app installata: /?focus=todo apre direttamente il campo nuovo todo.
+  if (new URLSearchParams(location.search).get('focus') === 'todo') {
+    document.getElementById('landingOverlay')?.classList.add('hidden');
+    const input = document.getElementById('todoInput');
+    input?.scrollIntoView({ block: 'center' });
+    input?.focus();
+  }
+
   // Connessione WebSocket per il monitoraggio in tempo reale
   initWebSocket((systemData) => updateSystemWidget(systemData));
 

@@ -470,3 +470,16 @@
 }
 .notify-row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .notify-hint { color: var(--text-tertiary); font-size: 0.72rem; line-height: 1.4; }
+
+/* ==================== TELEFONO ==================== */
+@media (max-width: 700px) {
+  .header { padding: 14px 16px; margin-bottom: 16px; }
+  .header-top { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+  .header-date, .header-divider, .clock-select { display: none; }
+  .header-right { gap: 8px; justify-content: flex-start; width: 100%; }
+  .header-clock { padding: 6px 10px; }
+  .header-clock .clock-date { display: none; }
+  .profile-switcher { flex: 1 1 100%; }
+  .header-icon-group { flex-wrap: wrap; }
+  .news-ticker { margin-top: 10px; }
+}

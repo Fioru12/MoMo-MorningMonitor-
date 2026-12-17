@@ -17,5 +17,18 @@
       "sizes": "512x512",
       "type": "image/png"
     }
+  ],
+  "id": "/",
+  "scope": "/",
+  "lang": "it",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Nuovo todo",
+      "url": "/?focus=todo"
+    }
   ]
 }
