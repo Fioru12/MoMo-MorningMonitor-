@@ -32,5 +32,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }
