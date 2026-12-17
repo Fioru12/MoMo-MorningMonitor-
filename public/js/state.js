@@ -93,17 +93,22 @@ export function emptyState(icon, text) {
 // Stato di errore con pulsante "Riprova". Se non si passa una funzione,
 // "Riprova" preme il pulsante ↻ del widget che contiene il messaggio.
 const retryFns = new Map();
+const retryKeys = new WeakMap();
 let retrySeq = 0;
 export function errorState(text, retry = null) {
-  const key = retry ? String(++retrySeq) : '';
-  if (retry) retryFns.set(key, retry);
+  let key = '';
+  if (retry) {
+    key = retryKeys.get(retry) || String(++retrySeq);
+    retryKeys.set(retry, key);
+    retryFns.set(key, retry);
+  }
   return `<div class="widget-empty widget-failed"><span class="widget-empty-icon">⚠️</span>${escapeHtml(text)}<button type="button" class="widget-retry" data-retry="${key}">↻ Riprova</button></div>`;
 }
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('.widget-retry');
   if (!btn) return;
   const fn = retryFns.get(btn.dataset.retry);
-  if (fn) { retryFns.delete(btn.dataset.retry); fn(); return; }
+  if (fn) { fn(); return; }
   btn.closest('.grid-stack-item')?.querySelector('.widget-refresh:not(.custom-edit)')?.click();
 });
 

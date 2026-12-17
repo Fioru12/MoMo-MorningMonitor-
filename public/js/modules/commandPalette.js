@@ -1,4 +1,4 @@
-import { escapeHtml } from '../state.js';
+import { escapeHtml, showToast } from '../state.js';
 import { loadWeather } from './widgets/weatherWidget.js';
 import { loadSystem } from './widgets/systemWidget.js';
 import { loadTodos } from './widgets/todosWidget.js';
@@ -21,12 +21,22 @@ export function initCommandPalette() {
       ...todos.map((t) => ({ icon: t.done ? '☑️' : '✅', label: t.text, hint: 'Todo', run: () => goToWidget('todo') })),
       ...notes.map((n) => ({ icon: '📝', label: n.text, hint: 'Nota', run: () => goToWidget('notes') })),
       ...bookmarks.map((b) => ({ icon: '🔖', label: b.name, extra: b.url, hint: 'Apri', run: () => window.open(b.url, '_blank', 'noopener') })),
-      ...snippets.map((sn) => ({ icon: '⌨️', label: sn.title, extra: sn.command, hint: 'Copia', run: () => navigator.clipboard?.writeText(sn.command) })),
+      ...snippets.map((sn) => ({ icon: '⌨️', label: sn.title, extra: sn.command, hint: 'Copia', run: () => copyText(sn.command) })),
       ...[...document.querySelectorAll('.grid-stack-item[gs-id]')].filter((el) => el.offsetParent !== null).map((el) => ({
         icon: '◧', label: el.querySelector('.widget-title, h2, h3')?.textContent.trim() || el.getAttribute('gs-id'), hint: 'Vai al widget',
         run: () => goToWidget(el.getAttribute('gs-id')),
       })),
     ];
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('📋 Comando copiato');
+    } catch {
+      // Senza HTTPS (es. dal telefono via IP) la clipboard API non è disponibile.
+      window.prompt('Copia il comando:', text);
+    }
   }
 
   function goToWidget(id) {
@@ -44,7 +54,7 @@ export function initCommandPalette() {
   function setActive(i) {
     const items = visibleItems();
     items.forEach((el) => el.classList.remove('active'));
-    if (!items.length) { activeIdx = -1; return; }
+    if (!items.length || i < 0) { activeIdx = -1; return; }
     activeIdx = (i + items.length) % items.length;
     items[activeIdx].classList.add('active');
     items[activeIdx].scrollIntoView({ block: 'nearest' });
@@ -99,8 +109,8 @@ export function initCommandPalette() {
     });
     cmdPaletteInput.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIdx + 1); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIdx - 1); }
-      else if (e.key === 'Enter') { e.preventDefault(); visibleItems()[Math.max(activeIdx, 0)]?.click(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIdx <= 0 ? visibleItems().length - 1 : activeIdx - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (activeIdx >= 0) visibleItems()[activeIdx]?.click(); }
     });
   }
 

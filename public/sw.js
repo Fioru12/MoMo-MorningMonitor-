@@ -1,4 +1,4 @@
-const CACHE_NAME = 'momo-v13';
+const CACHE_NAME = 'momo-v14';
 const APP_SHELL = [
   '/',
   '/index.html',
